@@ -1,6 +1,15 @@
-# SwitchBot API サンプルアプリケーション
+# SwitchBot API サンプルアプリケーション（フロントエンド）
 
 SwitchBot APIを使用してデバイスリストを取得・表示するReactアプリケーションです。
+
+## アーキテクチャ
+
+このアプリケーションは以下の構成で動作します：
+
+- **フロントエンド（このディレクトリ）**: Reactアプリケーション
+- **バックエンド（../switchbot-server）**: Express APIサーバー（SwitchBot API呼び出しを担当）
+
+CORS制約のため、ブラウザから直接SwitchBot APIを呼び出すことはできません。バックエンドサーバーを経由してAPIを呼び出します。
 
 ## 機能
 
@@ -13,6 +22,7 @@ SwitchBot APIを使用してデバイスリストを取得・表示するReact�
 
 - Node.js 18以上
 - SwitchBotアカウントとAPIトークン
+- バックエンドサーバーが起動していること（`../switchbot-server`）
 
 ## セットアップ
 
@@ -22,18 +32,21 @@ SwitchBot APIを使用してデバイスリストを取得・表示するReact�
 npm install
 ```
 
-### 2. SwitchBot APIトークンの取得
+### 2. バックエンドサーバーの設定と起動
 
-1. SwitchBotアプリを開く
-2. プロフィール > 設定 > アプリバージョン（10回タップして開発者モードを有効化）
-3. 開発者向けオプションを開く
-4. トークンを取得
+まず、バックエンドサーバーを設定して起動する必要があります。詳細は `../switchbot-server/README.md` を参照してください。
 
-詳細: [SwitchBot API Documentation](https://github.com/OpenWonderLabs/SwitchBotAPI)
+```bash
+cd ../switchbot-server
+cp .env.example .env
+# .envファイルにSwitchBot APIトークンとシークレットを設定
+npm install
+npm start
+```
 
-### 3. 環境変数の設定
+### 3. 環境変数の設定（オプション）
 
-`.env.example`をコピーして`.env`ファイルを作成し、取得したトークンとシークレットを設定します。
+デフォルトでは `http://localhost:3001` をバックエンドサーバーとして使用します。別のURLを使用する場合は `.env` ファイルを作成します。
 
 ```bash
 cp .env.example .env
@@ -42,8 +55,7 @@ cp .env.example .env
 `.env`ファイルを編集:
 
 ```env
-VITE_SWITCHBOT_TOKEN=あなたのトークン
-VITE_SWITCHBOT_SECRET=あなたのシークレット
+VITE_API_URL=http://localhost:3001
 ```
 
 ### 4. アプリケーションの起動
@@ -75,23 +87,12 @@ switchbot-app/
 
 - **React 18**: UIフレームワーク
 - **Vite**: ビルドツール
-- **CryptoJS**: HMAC-SHA256署名生成
-- **SwitchBot API v1.1**: デバイス管理
-
-## API認証
-
-このアプリケーションはSwitchBot API v1.1の認証方式を使用しています：
-
-1. タイムスタンプとノンスを生成
-2. トークン + タイムスタンプ + ノンスをシークレットキーでHMAC-SHA256署名
-3. 署名をBase64エンコード
-4. HTTPヘッダーに認証情報を追加
 
 ## 注意事項
 
-- `.env`ファイルは`.gitignore`に含まれているため、Gitにコミットされません
-- APIトークンとシークレットは絶対に公開しないでください
-- ブラウザのコンソールでエラーが表示される場合は、環境変数の設定を確認してください
+- バックエンドサーバー（`../switchbot-server`）が起動していることを確認してください
+- APIトークンとシークレットはバックエンドサーバーで管理されます
+- ブラウザのコンソールでエラーが表示される場合は、バックエンドサーバーの状態を確認してください
 
 ## ライセンス
 
