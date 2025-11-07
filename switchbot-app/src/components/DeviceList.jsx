@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { getDevices } from '../services/switchbot';
+import ColorBulbModal from './ColorBulbModal';
 import './DeviceList.css';
 
 function DeviceList() {
@@ -7,6 +8,7 @@ function DeviceList() {
   const [infraredDevices, setInfraredDevices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [selectedDevice, setSelectedDevice] = useState(null);
 
   useEffect(() => {
     loadDevices();
@@ -24,6 +26,17 @@ function DeviceList() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleDeviceClick = (device) => {
+    // Color Bulbの場合のみモーダルを表示
+    if (device.deviceType === 'Color Bulb') {
+      setSelectedDevice(device);
+    }
+  };
+
+  const handleCloseModal = () => {
+    setSelectedDevice(null);
   };
 
   if (loading) {
@@ -62,7 +75,11 @@ function DeviceList() {
         ) : (
           <div className="device-grid">
             {devices.map((device) => (
-              <div key={device.deviceId} className="device-card">
+              <div
+                key={device.deviceId}
+                className={`device-card ${device.deviceType === 'Color Bulb' ? 'clickable' : ''}`}
+                onClick={() => handleDeviceClick(device)}
+              >
                 <div className="device-icon">
                   {getDeviceIcon(device.deviceType)}
                 </div>
@@ -84,6 +101,9 @@ function DeviceList() {
                     )}
                   </div>
                 </div>
+                {device.deviceType === 'Color Bulb' && (
+                  <div className="control-badge">🎨 制御可能</div>
+                )}
               </div>
             ))}
           </div>
@@ -117,6 +137,11 @@ function DeviceList() {
           </div>
         )}
       </section>
+
+      {/* モーダル */}
+      {selectedDevice && (
+        <ColorBulbModal device={selectedDevice} onClose={handleCloseModal} />
+      )}
     </div>
   );
 }
@@ -133,6 +158,7 @@ function getDeviceIcon(type) {
     'Meter': '🌡️',
     'Humidifier': '💧',
     'Smart Fan': '🌀',
+    'Color Bulb': '💡',
     'Air Conditioner': '❄️',
     'TV': '📺',
     'Light': '💡',

@@ -26,3 +26,37 @@ export async function getDevices() {
     throw error;
   }
 }
+
+/**
+ * デバイスを制御
+ * @param {string} deviceId - デバイスID
+ * @param {string} command - コマンド（turnOn, turnOff, setBrightness, setColorなど）
+ * @param {string|number} parameter - コマンドのパラメータ
+ * @param {string} commandType - コマンドタイプ（デフォルト: 'command'）
+ */
+export async function controlDevice(deviceId, command, parameter = 'default', commandType = 'command') {
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/devices/${deviceId}/commands`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        command,
+        parameter,
+        commandType
+      })
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      throw new Error(errorData.error || `API呼び出しエラー: ${response.status} ${response.statusText}`);
+    }
+
+    const data = await response.json();
+    return data;
+  } catch (error) {
+    console.error('デバイス制御エラー:', error);
+    throw error;
+  }
+}

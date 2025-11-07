@@ -59,6 +59,7 @@
   transition: transform 0.2s, box-shadow 0.2s;
   display: flex;
   gap: 15px;
+  position: relative;
 }
 
 .device-card:hover {
@@ -66,8 +67,31 @@
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
 }
 
+.device-card.clickable {
+  cursor: pointer;
+  border-left: 4px solid #667eea;
+}
+
+.device-card.clickable:hover {
+  border-left-color: #764ba2;
+  box-shadow: 0 6px 12px rgba(102, 126, 234, 0.3);
+}
+
 .device-card.infrared {
   border-left: 4px solid #ff6b6b;
+}
+
+.control-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: bold;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
 }
 
 .device-icon {

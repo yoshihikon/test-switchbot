@@ -79,6 +79,61 @@ app.get('/api/devices', async (req, res) => {
 });
 
 /**
+ * デバイス制御API
+ */
+app.post('/api/devices/:deviceId/commands', async (req, res) => {
+  try {
+    const token = process.env.SWITCHBOT_TOKEN;
+    const secret = process.env.SWITCHBOT_SECRET;
+    const { deviceId } = req.params;
+    const { command, parameter, commandType } = req.body;
+
+    if (!token || !secret) {
+      return res.status(500).json({
+        error: 'APIトークンとシークレットが設定されていません。.envファイルを確認してください。'
+      });
+    }
+
+    if (!command) {
+      return res.status(400).json({
+        error: 'commandパラメータが必要です'
+      });
+    }
+
+    const headers = generateHeaders(token, secret);
+
+    const requestBody = {
+      command: command,
+      parameter: parameter || 'default',
+      commandType: commandType || 'command'
+    };
+
+    const response = await fetch(`${API_BASE_URL}/devices/${deviceId}/commands`, {
+      method: 'POST',
+      headers: headers,
+      body: JSON.stringify(requestBody)
+    });
+
+    if (!response.ok) {
+      throw new Error(`API呼び出しエラー: ${response.status} ${response.statusText}`);
+    }
+
+    const data = await response.json();
+
+    if (data.statusCode !== 100) {
+      throw new Error(`API エラー: ${data.message || 'Unknown error'}`);
+    }
+
+    res.json(data);
+  } catch (error) {
+    console.error('デバイス制御エラー:', error);
+    res.status(500).json({
+      error: error.message || 'デバイスの制御に失敗しました'
+    });
+  }
+});
+
+/**
  * ヘルスチェック
  */
 app.get('/health', (req, res) => {
